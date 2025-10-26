@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>จำนวนลูกค้าในแต่ละช่วงค่าใช้จ่าย</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+        }
+        .chart-container {
+            width: 80%; /* กำหนดความกว้างของแผนภูมิ */
+            max-width: 800px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chart-container">
+    <h2>จำนวนลูกค้าในแต่ละช่วงค่าใช้จ่าย</h2>
+    <canvas id="expenseChart"></canvas>
+</div>
+
+<script>
+    // ข้อมูลจากรูปภาพ
+    const dataLabels = [
+        '800 - 2,080 บาท',
+        '2,080 - 3,360 บาท',
+        '3,360 - 4,640 บาท',
+        '4,640 - 5,920 บาท',
+        '5,920 - 7,200 บาท'
+    ];
+    const customerCounts = [6, 7, 2, 3, 2];
+    const barColors = [
+        '#63A9E1', // สีฟ้า (คล้ายในรูป)
+        '#F7C969', // สีเหลือง (คล้ายในรูป)
+        '#8CD9C9', // สีเขียวอ่อน (คล้ายในรูป)
+        '#A47BEB', // สีม่วง (คล้ายในรูป)
+        '#F78C9E'  // สีแดง/ชมพู (คล้ายในรูป)
+    ];
+
+    const ctx = document.getElementById('expenseChart').getContext('2d');
+    
+    // กำหนดค่าเริ่มต้นของ Chart.js
+    const expenseChart = new Chart(ctx, {
+        type: 'bar', // ชนิดแผนภูมิ: แท่ง
+        data: {
+            labels: dataLabels, // ป้ายกำกับแกน X (ช่วงค่าใช้จ่าย)
+            datasets: [{
+                label: 'จำนวนลูกค้า (คน)',
+                data: customerCounts, // ข้อมูลจำนวนลูกค้า
+                backgroundColor: barColors, // สีของแท่ง
+                borderColor: barColors.map(color => color.replace('0.2', '1')), // ขอบสีเดียวกับพื้นหลัง
+                borderWidth: 1,
+                borderRadius: 4 // ทำให้แท่งมีมุมโค้งเล็กน้อย
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                title: {
+                    display: false // ซ่อน Title เนื่องจากใช้ H2 ด้านบนแล้ว
+                },
+                legend: {
+                    display: false // ซ่อนคำอธิบายชุดข้อมูล (Legend)
+                },
+                tooltip: {
+                    // ปรับการแสดงผล Tooltip หากต้องการให้คล้ายในรูป
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed.y !== null) {
+                                label += context.parsed.y.toLocaleString('th-TH') + ' คน';
+                            }
+                            return label;
+                        },
+                        title: function(context) {
+                            return context[0].label;
+                        }
+                    }
+                },
+                // Plugin สำหรับ Data Labels (ตัวเลขเหนือแท่ง)
+                datalabels: {
+                    anchor: 'end',
+                    align: 'top',
+                    offset: 4,
+                    color: '#333',
+                    font: {
+                        weight: 'bold',
+                        size: 14
+                    },
+                    formatter: (value, context) => {
+                        return value + ' คน'; // แสดงเป็น '6 คน', '7 คน' ฯลฯ
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 10, // กำหนดค่าสูงสุดของแกน Y เป็น 10 ตามในรูป
+                    ticks: {
+                        stepSize: 1, // เพิ่มทีละ 1
+                        callback: function(value, index, values) {
+                            if (value % 1 === 0) { // แสดงเฉพาะจำนวนเต็ม
+                                return value;
+                            }
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'จำนวนลูกค้า (คน)',
+                        font: {
+                            weight: 'bold'
+                        }
+                    },
+                    grid: {
+                        drawBorder: false
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false, // ซ่อนเส้นตารางแกน X
+                        drawBorder: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'ช่วงค่าใช้จ่าย (บาท)',
+                        font: {
+                            weight: 'bold'
+                        }
+                    }
+                }
+            }
+        },
+        plugins: [ChartDataLabels] // ลงทะเบียน plugin datalabels
+    });
+</script>
+
+</body>
+</html>

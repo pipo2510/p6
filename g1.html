@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สัดส่วนลูกค้าตามแพลตฟอร์ม</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        /* CSS สำหรับการจัดรูปแบบพื้นฐาน */
+        body {
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            background-color: #f4f4f9;
+            padding: 20px;
+        }
+        .chart-container {
+            width: 700px; /* กำหนดความกว้างของคอนเทนเนอร์แผนภูมิ */
+            margin: 40px auto;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        p.subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chart-container">
+        <h2>สัดส่วนลูกค้าตามแพลตฟอร์ม</h2>
+        <p class="subtitle">ข้อมูลสรุปจากลูกค้าทั้งหมด 20 คน</p>
+        <canvas id="customerPieChart"></canvas>
+    </div>
+
+    <script>
+        // โค้ด JavaScript สำหรับ Chart.js
+        const ctx = document.getElementById('customerPieChart').getContext('2d');
+
+        // ข้อมูลตามรูปภาพของคุณ
+        const dataCustomers = {
+            labels: [
+                'Shopee (7 คน)',
+                'Lazada (5 คน)',
+                'Facebook Shop (3 คน)',
+                'Amazon (3 คน)',
+                'JD Central (2 คน)'
+            ],
+            datasets: [{
+                // ข้อมูลจำนวนลูกค้า (เพื่อคำนวณเปอร์เซ็นต์อัตโนมัติ)
+                data: [7, 5, 3, 3, 2],
+                // สีตามรูปภาพ (พยายามให้ใกล้เคียง)
+                backgroundColor: [
+                    '#4C78A8',  // Shopee (น้ำเงินเข้ม)
+                    '#E19C45',  // Lazada (ส้ม)
+                    '#CC5A65',  // Facebook Shop (แดง)
+                    '#7FC2B7',  // Amazon (เขียวอ่อน/ฟ้าอมเขียว)
+                    '#6FAD5B'   // JD Central (เขียวเข้ม)
+                ],
+                hoverOffset: 4
+            }]
+        };
+
+        // การตั้งค่าแผนภูมิ
+        const config = {
+            type: 'pie',
+            data: dataCustomers,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'right', // ตำแหน่ง Legend: ด้านขวา
+                        labels: {
+                            // การแสดงป้ายกำกับ
+                            generateLabels: function(chart) {
+                                const data = chart.data;
+                                if (data.labels.length && data.datasets.length) {
+                                    const total = data.datasets[0].data.reduce((a, b) => a + b, 0);
+                                    return data.labels.map((label, i) => {
+                                        const value = data.datasets[0].data[i];
+                                        const percentage = ((value / total) * 100).toFixed(0); // คำนวณเปอร์เซ็นต์
+                                        const backgroundColor = data.datasets[0].backgroundColor[i];
+                                        
+                                        // จัดรูปแบบป้ายกำกับให้มี % และข้อความตามรูปภาพ
+                                        return {
+                                            text: `${label} (${percentage}%)`, // เพิ่มเปอร์เซ็นต์
+                                            fillStyle: backgroundColor,
+                                            strokeStyle: '#fff',
+                                            lineWidth: 2,
+                                            //... (การตั้งค่าอื่นๆ ของ Legend)
+                                        };
+                                    });
+                                }
+                                return [];
+                            }
+                        }
+                    },
+                    tooltip: {
+                         // กำหนดให้ Tooltip แสดงข้อความและเปอร์เซ็นต์
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const value = context.parsed;
+                                    const percentage = ((value / total) * 100).toFixed(1) + '%';
+                                    label += percentage;
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            },
+        };
+
+        // สร้างแผนภูมิ
+        const customerPieChart = new Chart(ctx, config);
+
+    </script>
+
+</body>
+</html>
